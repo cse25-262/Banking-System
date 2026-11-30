@@ -1,3 +1,5 @@
+package com.bank.model;
+
 public class ChequeAccount extends Account {
     private final String employerName;
     private final String employerAddress;

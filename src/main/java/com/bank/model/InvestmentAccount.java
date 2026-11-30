@@ -1,3 +1,5 @@
+package com.bank.model;
+
 public class InvestmentAccount extends Account implements InterestBearing {
     public InvestmentAccount(String accountNumber, double balance) {
         this(accountNumber, balance, DEFAULT_BRANCH);
