@@ -40,6 +40,52 @@ public class CustomerDAO {
         }
     }
 
+    /** Renames only an untouched placeholder demo row and carries its accounts to the new username. */
+    public void renameSeedCustomer(String oldUsername, String newUsername, String expectedFirstName,
+                                   String expectedSurname, String firstName, String surname) throws SQLException {
+        try (Connection c = DatabaseManager.getConnection()) {
+            try (Statement statement = c.createStatement()) {
+                statement.execute("PRAGMA foreign_keys = OFF");
+            }
+            c.setAutoCommit(false);
+            try {
+                try (PreparedStatement current = c.prepareStatement("SELECT first_name,surname FROM customers WHERE username=?")) {
+                    current.setString(1, oldUsername);
+                    try (ResultSet result = current.executeQuery()) {
+                        if (!result.next()
+                                || !expectedFirstName.equals(result.getString("first_name"))
+                                || !expectedSurname.equals(result.getString("surname"))) {
+                            c.rollback();
+                            return;
+                        }
+                    }
+                }
+                try (PreparedStatement collision = c.prepareStatement("SELECT 1 FROM customers WHERE username=?")) {
+                    collision.setString(1, newUsername);
+                    try (ResultSet result = collision.executeQuery()) {
+                        if (result.next()) throw new SQLException("Cannot rename demo customer because username already exists: " + newUsername);
+                    }
+                }
+                try (PreparedStatement updateAccounts = c.prepareStatement("UPDATE accounts SET customer_username=? WHERE customer_username=?")) {
+                    updateAccounts.setString(1, newUsername);
+                    updateAccounts.setString(2, oldUsername);
+                    updateAccounts.executeUpdate();
+                }
+                try (PreparedStatement updateCustomer = c.prepareStatement("UPDATE customers SET username=?,first_name=?,surname=? WHERE username=?")) {
+                    updateCustomer.setString(1, newUsername);
+                    updateCustomer.setString(2, firstName);
+                    updateCustomer.setString(3, surname);
+                    updateCustomer.setString(4, oldUsername);
+                    if (updateCustomer.executeUpdate() != 1) throw new SQLException("Demo customer was not renamed: " + oldUsername);
+                }
+                c.commit();
+            } catch (SQLException | RuntimeException e) {
+                try { c.rollback(); } catch (SQLException rollbackFailure) { e.addSuppressed(rollbackFailure); }
+                throw e;
+            }
+        }
+    }
+
     public void delete(String username) throws SQLException {
         try (Connection c = DatabaseManager.getConnection(); PreparedStatement p = c.prepareStatement("DELETE FROM customers WHERE username=?")) {
             p.setString(1, username); p.executeUpdate();

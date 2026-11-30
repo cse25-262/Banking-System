@@ -5,13 +5,30 @@ import com.bank.model.*;
 import java.sql.SQLException;
 
 public final class SampleData {
+    private static final String[][] DEMO_CUSTOMERS = {
+        {"Boitumelo", "Molefe", "boitumelo.molefe"},
+        {"Naledi", "Kgosidintsi", "naledi.kgosidintsi"},
+        {"Kabelo", "Motsumi", "kabelo.motsumi"},
+        {"Masego", "Dube", "masego.dube"},
+        {"Kealeboga", "Ramoabi", "kealeboga.ramoabi"},
+        {"Oarabile", "Tlhagale", "oarabile.tlhagale"},
+        {"Amantle", "Seretse", "amantle.seretse"},
+        {"Tshepo", "Ndlovu", "tshepo.ndlovu"},
+        {"Lesego", "Mokgosi", "lesego.mokgosi"},
+        {"Thato", "Mooketsi", "thato.mooketsi"}
+    };
+
     private SampleData() { }
 
     public static void insertTenRecords(CustomerDAO customers, AccountDAO accounts) throws SQLException {
-        if (customers.count() > 0) return;
+        if (customers.count() > 0) {
+            migratePlaceholderCustomers(customers);
+            return;
+        }
         for (int i = 1; i <= 10; i++) {
             String suffix = String.format("%02d", i);
-            Customer customer = new Customer("Sample", "Customer" + suffix, "Gaborone", "+267 700000" + suffix, "sample" + suffix, "Password123");
+            String[] details = DEMO_CUSTOMERS[i - 1];
+            Customer customer = new Customer(details[0], details[1], "Gaborone", "+267 700000" + suffix, details[2], "Password123");
             customers.create(customer);
             Account account = switch (i % 3) {
                 case 0 -> new SavingsAccount("S" + suffix, 1000 + i * 100);
@@ -19,6 +36,14 @@ public final class SampleData {
                 default -> new ChequeAccount("C" + suffix, 200 + i * 50, "Sample Employer", "Gaborone");
             };
             accounts.create(customer.getUsername(), account);
+        }
+    }
+
+    private static void migratePlaceholderCustomers(CustomerDAO customers) throws SQLException {
+        for (int i = 1; i <= DEMO_CUSTOMERS.length; i++) {
+            String suffix = String.format("%02d", i);
+            String[] details = DEMO_CUSTOMERS[i - 1];
+            customers.renameSeedCustomer("sample" + suffix, details[2], "Sample", "Customer" + suffix, details[0], details[1]);
         }
     }
 }

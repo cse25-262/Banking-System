@@ -8,7 +8,18 @@ Use JDK 25 and Maven, then run `mvn javafx:run` from this directory. On first la
 
 Demo administrator: username `admin`, password `Admin123!`.
 
-Demo customers: usernames `sample01` through `sample10`, password `Password123`.
+Demo customers use the password `Password123`:
+
+- Boitumelo Molefe — `boitumelo.molefe`
+- Naledi Kgosidintsi — `naledi.kgosidintsi`
+- Kabelo Motsumi — `kabelo.motsumi`
+- Masego Dube — `masego.dube`
+- Kealeboga Ramoabi — `kealeboga.ramoabi`
+- Oarabile Tlhagale — `oarabile.tlhagale`
+- Amantle Seretse — `amantle.seretse`
+- Tshepo Ndlovu — `tshepo.ndlovu`
+- Lesego Mokgosi — `lesego.mokgosi`
+- Thato Mooketsi — `thato.mooketsi`
 
 Set `bank.admin.username` and `bank.admin.password` JVM properties before the first launch to choose a different bootstrap administrator. The bootstrap account is created only when the administrator table is empty. Do not use the demo credentials in a real banking environment.
 

@@ -56,7 +56,7 @@ class BankingIntegrationTest {
 
             assertEquals(10, bank.getCustomers().size());
             assertTrue(bank.getCustomers().stream().allMatch(customer -> customer.getAccounts().size() == 1));
-            assertNotNull(bank.login("sample01", "Password123"));
+            assertNotNull(bank.login("boitumelo.molefe", "Password123"));
         } finally {
             if (previousUrl == null) System.clearProperty("bank.db.url");
             else System.setProperty("bank.db.url", previousUrl);
