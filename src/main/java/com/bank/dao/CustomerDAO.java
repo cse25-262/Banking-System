@@ -40,6 +40,17 @@ public class CustomerDAO {
         }
     }
 
+    /** Updates only a known original demo contact, preserving any user-edited number. */
+    public void updateSeedPhoneNumber(String username, String expectedPhoneNumber, String phoneNumber) throws SQLException {
+        String sql = "UPDATE customers SET phone_number=? WHERE username=? AND phone_number=?";
+        try (Connection c = DatabaseManager.getConnection(); PreparedStatement p = c.prepareStatement(sql)) {
+            p.setString(1, phoneNumber);
+            p.setString(2, username);
+            p.setString(3, expectedPhoneNumber);
+            p.executeUpdate();
+        }
+    }
+
     /** Renames only an untouched placeholder demo row and carries its accounts to the new username. */
     public void renameSeedCustomer(String oldUsername, String newUsername, String expectedFirstName,
                                    String expectedSurname, String firstName, String surname) throws SQLException {

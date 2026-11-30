@@ -17,6 +17,10 @@ public final class SampleData {
         {"Lesego", "Mokgosi", "lesego.mokgosi"},
         {"Thato", "Mooketsi", "thato.mooketsi"}
     };
+    private static final String[] DEMO_PHONE_NUMBERS = {
+        "+267 71248396", "+267 72695184", "+267 73920467", "+267 74831625", "+267 75380714",
+        "+267 76412958", "+267 77835026", "+267 78564293", "+267 79251638", "+267 70693841"
+    };
 
     private SampleData() { }
 
@@ -28,7 +32,7 @@ public final class SampleData {
         for (int i = 1; i <= 10; i++) {
             String suffix = String.format("%02d", i);
             String[] details = DEMO_CUSTOMERS[i - 1];
-            Customer customer = new Customer(details[0], details[1], "Gaborone", "+267 700000" + suffix, details[2], "Password123");
+            Customer customer = new Customer(details[0], details[1], "Gaborone", DEMO_PHONE_NUMBERS[i - 1], details[2], "Password123");
             customers.create(customer);
             Account account = switch (i % 3) {
                 case 0 -> new SavingsAccount("S" + suffix, 1000 + i * 100);
@@ -44,6 +48,7 @@ public final class SampleData {
             String suffix = String.format("%02d", i);
             String[] details = DEMO_CUSTOMERS[i - 1];
             customers.renameSeedCustomer("sample" + suffix, details[2], "Sample", "Customer" + suffix, details[0], details[1]);
+            customers.updateSeedPhoneNumber(details[2], "+267 700000" + suffix, DEMO_PHONE_NUMBERS[i - 1]);
         }
     }
 }
