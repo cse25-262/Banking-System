@@ -1,3 +1,11 @@
+package com.bank;
+
+import com.bank.controller.*;
+import com.bank.dao.*;
+import com.bank.model.*;
+import com.bank.service.Bank;
+import com.bank.util.DatabaseManager;
+import com.bank.view.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -15,7 +23,7 @@ class BankingIntegrationTest {
     @Test
     void customerCanLogInDepositAndReadUpdatedBalanceFromDatabase() throws Exception {
         String previousUrl = System.getProperty("bank.db.url");
-        System.setProperty("bank.db.url", "jdbc:h2:mem:banking-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+        System.setProperty("bank.db.url", sqliteUrl("banking"));
         try {
             Bank bank = new Bank();
             Customer customer = new Customer("Test", "Customer", "Gaborone", "12345678", "integration-user", "TestPassword1");
@@ -42,13 +50,13 @@ class BankingIntegrationTest {
     @Test
     void firstLaunchSeedsTenCustomersWithOneAccountEach() {
         String previousUrl = System.getProperty("bank.db.url");
-        System.setProperty("bank.db.url", "jdbc:h2:mem:sample-data-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+        System.setProperty("bank.db.url", sqliteUrl("sample-data"));
         try {
             Bank bank = new Bank();
 
             assertEquals(10, bank.getCustomers().size());
             assertTrue(bank.getCustomers().stream().allMatch(customer -> customer.getAccounts().size() == 1));
-            assertNotNull(bank.login("sample01", "Password123"));
+            assertNotNull(bank.login("boitumelo.molefe", "Password123"));
         } finally {
             if (previousUrl == null) System.clearProperty("bank.db.url");
             else System.setProperty("bank.db.url", previousUrl);
@@ -58,10 +66,10 @@ class BankingIntegrationTest {
     @Test
     void existingDatabaseReceivesDefaultBranchColumn() throws Exception {
         String previousUrl = System.getProperty("bank.db.url");
-        String url = "jdbc:h2:mem:migration-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
+        String url = sqliteUrl("migration");
         System.setProperty("bank.db.url", url);
         try {
-            try (Connection connection = DriverManager.getConnection(url, "sa", ""); Statement statement = connection.createStatement()) {
+            try (Connection connection = DriverManager.getConnection(url); Statement statement = connection.createStatement()) {
                 statement.execute("CREATE TABLE accounts (account_number VARCHAR(30) PRIMARY KEY, customer_username VARCHAR(80) NOT NULL, account_type VARCHAR(20) NOT NULL, balance DOUBLE PRECISION NOT NULL, employer_name VARCHAR(150), employer_address VARCHAR(250), last_interest_period CHAR(7))");
                 statement.execute("INSERT INTO accounts(account_number, customer_username, account_type, balance) VALUES('LEGACY-1', 'legacy-user', 'SAVINGS', 100)");
             }
@@ -80,7 +88,7 @@ class BankingIntegrationTest {
     @Test
     void interestIsPersistedAndCannotBeAppliedTwiceInOneMonth() throws Exception {
         String previousUrl = System.getProperty("bank.db.url");
-        System.setProperty("bank.db.url", "jdbc:h2:mem:monthly-interest-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+        System.setProperty("bank.db.url", sqliteUrl("monthly-interest"));
         try {
             Bank bank = new Bank();
             Customer customer = new Customer("Interest", "Test", "Gaborone", "12345678", "interest-user", "TestPassword1");
@@ -104,7 +112,7 @@ class BankingIntegrationTest {
     @Test
     void failedTransactionHistoryRewriteRollsBackTheBalanceUpdate() throws Exception {
         String previousUrl = System.getProperty("bank.db.url");
-        String url = "jdbc:h2:mem:account-rollback-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
+        String url = sqliteUrl("account-rollback");
         System.setProperty("bank.db.url", url);
         try {
             Bank bank = new Bank();
@@ -115,7 +123,7 @@ class BankingIntegrationTest {
             bank.saveAccount(account);
 
             try (Connection connection = DatabaseManager.getConnection(); Statement statement = connection.createStatement()) {
-                statement.execute("ALTER TABLE transactions ADD CONSTRAINT transaction_amount_limit CHECK (amount < 30)");
+                statement.execute("CREATE TRIGGER reject_large_transaction BEFORE INSERT ON transactions WHEN NEW.amount >= 30 BEGIN SELECT RAISE(ABORT, 'transaction amount limit'); END");
             }
             account.deposit(50);
 
@@ -130,5 +138,9 @@ class BankingIntegrationTest {
             if (previousUrl == null) System.clearProperty("bank.db.url");
             else System.setProperty("bank.db.url", previousUrl);
         }
+    }
+
+    private static String sqliteUrl(String name) {
+        return "jdbc:sqlite:target/test-databases/" + name + "-" + UUID.randomUUID() + ".db";
     }
 }

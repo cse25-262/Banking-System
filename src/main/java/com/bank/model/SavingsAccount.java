@@ -1,3 +1,5 @@
+package com.bank.model;
+
 public class SavingsAccount extends Account implements InterestBearing {
     public SavingsAccount(String accountNumber, double balance) { this(accountNumber, balance, DEFAULT_BRANCH); }
     public SavingsAccount(String accountNumber, double balance, String branch) { super(accountNumber, balance, branch); }

@@ -3,3 +3,6 @@ data/
 *.class
 *.mv.db
 *.trace.db
+
+.idea/
+error.txt

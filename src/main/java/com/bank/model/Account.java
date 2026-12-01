@@ -1,3 +1,5 @@
+package com.bank.model;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,17 +48,17 @@ public abstract class Account {
         transactions.add(new Transaction(type, amount, type.name()));
     }
 
-    final synchronized void restoreTransaction(Transaction transaction) { transactions.add(transaction); }
-    final synchronized boolean interestWasAppliedIn(YearMonth period) {
+    public final synchronized void restoreTransaction(Transaction transaction) { transactions.add(transaction); }
+    public final synchronized boolean interestWasAppliedIn(YearMonth period) {
         return period.equals(lastInterestPeriod);
     }
-    final synchronized void markInterestAppliedIn(YearMonth period) {
+    public final synchronized void markInterestAppliedIn(YearMonth period) {
         lastInterestPeriod = period;
     }
-    final synchronized void restoreInterestPeriod(String period) {
+    public final synchronized void restoreInterestPeriod(String period) {
         if (period != null && !period.isBlank()) lastInterestPeriod = YearMonth.parse(period);
     }
-    final synchronized String getLastInterestPeriod() { return lastInterestPeriod == null ? null : lastInterestPeriod.toString(); }
+    public final synchronized String getLastInterestPeriod() { return lastInterestPeriod == null ? null : lastInterestPeriod.toString(); }
 
     private static void requirePositive(double amount, String operation) {
         if (!Double.isFinite(amount) || amount <= 0) throw new IllegalArgumentException(operation + " amount must be positive.");

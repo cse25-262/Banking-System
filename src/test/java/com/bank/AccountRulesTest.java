@@ -1,3 +1,11 @@
+package com.bank;
+
+import com.bank.controller.*;
+import com.bank.dao.*;
+import com.bank.model.*;
+import com.bank.service.Bank;
+import com.bank.util.DatabaseManager;
+import com.bank.view.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;

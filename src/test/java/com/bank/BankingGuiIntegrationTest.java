@@ -1,3 +1,11 @@
+package com.bank;
+
+import com.bank.controller.*;
+import com.bank.dao.*;
+import com.bank.model.*;
+import com.bank.service.Bank;
+import com.bank.util.DatabaseManager;
+import com.bank.view.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,7 +51,7 @@ class BankingGuiIntegrationTest {
     @Test
     void customerCanLogInThroughJavaFxAndDepositIntoDatabase() throws Exception {
         String previousUrl = System.getProperty("bank.db.url");
-        System.setProperty("bank.db.url", "jdbc:h2:mem:banking-gui-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+        System.setProperty("bank.db.url", "jdbc:sqlite:target/test-databases/banking-gui-" + UUID.randomUUID() + ".db");
 
         LoginView loginView = new LoginView();
         Stage stage = onFxThread(Stage::new);

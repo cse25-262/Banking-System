@@ -1,3 +1,7 @@
+package com.bank.service;
+
+import com.bank.dao.*;
+import com.bank.model.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,10 +20,12 @@ public class Bank {
     private final List<Customer> customers = new ArrayList<>();
     private final CustomerDAO customerDAO = new CustomerDAO();
     private final AccountDAO accountDAO = new AccountDAO();
+    private final AdminDAO adminDAO = new AdminDAO();
     private ScheduledExecutorService interestScheduler;
 
     public Bank() {
         try {
+            adminDAO.ensureBootstrapAdministrator();
             SampleData.insertTenRecords(customerDAO, accountDAO);
             for (Customer customer : customerDAO.readAll()) {
                 for (Account account : accountDAO.readByCustomer(customer.getUsername())) customer.addAccount(account);
@@ -40,6 +46,14 @@ public class Bank {
     public Customer login(String username, String password) {
         if (username == null || password == null) return null;
         return customers.stream().filter(c -> c.getUsername().equalsIgnoreCase(username) && c.checkPassword(password)).findFirst().orElse(null);
+    }
+
+    public Administrator loginAdministrator(String username, String password) {
+        try {
+            return adminDAO.authenticate(username, password);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not authenticate administrator.", e);
+        }
     }
 
     public String generateAccountNumber() { return "A" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(); }
